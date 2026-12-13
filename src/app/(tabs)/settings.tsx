@@ -1,12 +1,14 @@
 import { StyleSheet, Text, View } from "react-native";
 
-export default function Index() {
+const SettingsScreen = () => {
   return (
     <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
+      <Text>Settings Screen</Text>
     </View>
   );
-}
+};
+
+export default SettingsScreen;
 
 const styles = StyleSheet.create({
   container: {
