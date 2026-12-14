@@ -1,4 +1,7 @@
 export const COLORS = {
   blue: "#297DB5",
+  grey: "#7f8c8d",
   lightgrey: "#bdc3c7",
+  "bg-muted": "#f4f8f7",
+  "text-primary": "#1c1e21",
 };
