@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,8 +14,11 @@ import dropletImage from "@/assets/images/droplet.jpeg";
 const ChatScreen = () => {
   const [messageText, setMessageText] = useState("");
 
-  useEffect(() => {
-    console.log(messageText);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+
+  const sendMessage = useCallback(() => {
+    setMessageText("");
+    inputRef.current?.focus();
   }, [messageText]);
 
   return (
@@ -31,16 +34,22 @@ const ChatScreen = () => {
           <Ionicons name="add" size={24} color={COLORS["blue"]} />
         </Button>
         <TextInput
+          ref={inputRef}
           style={styles.inputBox}
           value={messageText}
           onChangeText={setMessageText}
+          onSubmitEditing={sendMessage}
+          autoFocus
         />
         {!messageText ? (
           <Button style={styles.mediaButton}>
             <Ionicons name="camera-outline" size={24} color={COLORS["blue"]} />
           </Button>
         ) : (
-          <Button style={[styles.mediaButton, styles.sendButton]}>
+          <Button
+            onPress={sendMessage}
+            style={[styles.mediaButton, styles.sendButton]}
+          >
             <Feather name="send" size={20} color="white" />
           </Button>
         )}
