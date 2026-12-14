@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Ionicons } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 
 import { COLORS } from "@/constants/colors";
 
@@ -40,8 +40,8 @@ const ChatScreen = () => {
             <Ionicons name="camera-outline" size={24} color={COLORS["blue"]} />
           </Button>
         ) : (
-          <Button style={styles.mediaButton}>
-            <Ionicons name="send-outline" size={24} color={COLORS["blue"]} />
+          <Button style={[styles.mediaButton, styles.sendButton]}>
+            <Feather name="send" size={20} color="white" />
           </Button>
         )}
       </View>
@@ -76,5 +76,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
     height: 32,
+  },
+  sendButton: {
+    backgroundColor: COLORS["blue"],
+    borderRadius: "100%",
+    padding: 4,
+    width: 36,
+    height: 36,
   },
 });
