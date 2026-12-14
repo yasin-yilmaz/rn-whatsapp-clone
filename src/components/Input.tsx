@@ -28,7 +28,12 @@ const Input = ({ label, icon, errorText, ...props }: Props) => {
         ]}
       >
         {icon && <View>{icon}</View>}
-        <TextInput style={styles.input} {...props} />
+        <TextInput
+          style={styles.input}
+          autoCapitalize="none"
+          autoCorrect={false}
+          {...props}
+        />
       </View>
       <View style={styles.errorContainer}>
         {errorText && (

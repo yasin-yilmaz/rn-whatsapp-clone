@@ -6,6 +6,7 @@ import { COLORS } from "@/constants/colors";
 
 import AuthContainer from "@/components/auth/AuthContainer";
 import Input from "@/components/Input";
+import SubmitButton from "@/components/UI/SubmitButton";
 
 const SignupScreen = () => {
   return (
@@ -32,6 +33,11 @@ const SignupScreen = () => {
           <Ionicons name="lock-open-outline" size={20} color={COLORS["grey"]} />
         }
         secureTextEntry
+      />
+      <SubmitButton
+        label="Submit XXX"
+        onPress={() => console.log("Submit Button Clicked")}
+        style={{ marginTop: 20 }}
       />
     </AuthContainer>
   );
