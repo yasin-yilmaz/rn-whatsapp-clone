@@ -8,8 +8,6 @@ const Tabslayout = () => {
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: false,
-        tabBarActiveTintColor: "#A78BFA",
-        tabBarInactiveTintColor: "#85899B",
         tabBarIconStyle: {
           marginTop: 12,
         },

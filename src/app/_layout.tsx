@@ -12,7 +12,7 @@ import { fonts } from "@/constants/fonts";
 
 SplashScreen.preventAutoHideAsync();
 
-const isAuthenticated = false;
+const isAuthenticated = true;
 
 const RootLayout = () => {
   const [fontsLoaded, fontError] = useFonts(fonts);

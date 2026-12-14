@@ -6,8 +6,9 @@ const HomeScreen = () => {
   return (
     <View style={styles.container}>
       <Text>Lorem, ipsum dolor.</Text>
-      <Link href="/chat-settings" asChild>
-        <Button title="Settings" />
+
+      <Link href="/chat-screen" asChild>
+        <Button title="Chat Screen" />
       </Link>
     </View>
   );
