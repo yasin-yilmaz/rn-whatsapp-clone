@@ -1,7 +1,17 @@
-import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { ComponentRef, useCallback, useRef, useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Stack } from "expo-router";
+import { useHeaderHeight } from "expo-router/build/react-navigation/index.js";
+
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Feather, Ionicons } from "@expo/vector-icons";
 
@@ -16,45 +26,58 @@ const ChatScreen = () => {
 
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
+  const headerHeight = useHeaderHeight();
+  const insets = useSafeAreaInsets();
+
   const sendMessage = useCallback(() => {
     setMessageText("");
     inputRef.current?.focus();
   }, [messageText]);
 
   return (
-    <SafeAreaView edges={["right", "left"]} style={styles.container}>
-      <BackgroundView source={dropletImage}>
-        <Text>lorem ipsum</Text>
-      </BackgroundView>
-      <View style={styles.inputContainer}>
-        <Button
-          style={styles.mediaButton}
-          onPress={() => console.log("clicked")}
-        >
-          <Ionicons name="add" size={24} color={COLORS["blue"]} />
-        </Button>
-        <TextInput
-          ref={inputRef}
-          style={styles.inputBox}
-          value={messageText}
-          onChangeText={setMessageText}
-          onSubmitEditing={sendMessage}
-          autoFocus
-        />
-        {!messageText ? (
-          <Button style={styles.mediaButton}>
-            <Ionicons name="camera-outline" size={24} color={COLORS["blue"]} />
-          </Button>
-        ) : (
+    <View style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={headerHeight}
+        style={styles.container}
+      >
+        <BackgroundView source={dropletImage}>
+          <Text>lorem ipsum</Text>
+        </BackgroundView>
+        <View style={styles.inputContainer}>
           <Button
-            onPress={sendMessage}
-            style={[styles.mediaButton, styles.sendButton]}
+            style={styles.mediaButton}
+            onPress={() => console.log("clicked")}
           >
-            <Feather name="send" size={20} color="white" />
+            <Ionicons name="add" size={24} color={COLORS["blue"]} />
           </Button>
-        )}
-      </View>
-    </SafeAreaView>
+          <TextInput
+            ref={inputRef}
+            style={styles.inputBox}
+            value={messageText}
+            onChangeText={setMessageText}
+            onSubmitEditing={sendMessage}
+            returnKeyType="send"
+          />
+          {!messageText ? (
+            <Button style={styles.mediaButton}>
+              <Ionicons
+                name="camera-outline"
+                size={24}
+                color={COLORS["blue"]}
+              />
+            </Button>
+          ) : (
+            <Button
+              onPress={sendMessage}
+              style={[styles.mediaButton, styles.sendButton]}
+            >
+              <Feather name="send" size={20} color="white" />
+            </Button>
+          )}
+        </View>
+      </KeyboardAvoidingView>
+    </View>
   );
 };
 
