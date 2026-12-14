@@ -1,11 +1,12 @@
-import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
+
+import AuthContainer from "@/components/auth/AuthContainer";
 
 const SignupScreen = () => {
   return (
-    <View>
+    <AuthContainer style={{}}>
       <Text>SignupScreen</Text>
-    </View>
+    </AuthContainer>
   );
 };
 

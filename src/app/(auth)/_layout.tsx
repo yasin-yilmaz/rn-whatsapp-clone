@@ -8,8 +8,8 @@ const AuthLayout = () => {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="signin" />
         <Stack.Screen name="signup" />
+        <Stack.Screen name="signin" />
         <Stack.Screen name="forget-password" />
       </Stack>
     </SafeAreaView>

@@ -42,15 +42,19 @@ const ChatScreen = () => {
   }, [messageText]);
 
   return (
-    <SafeAreaView edges={["right", "left"]} style={styles.container}>
+    <View style={[styles.container]}>
       <BackgroundView source={dropletImage}>
         <View style={{ flex: 1 }}>
-          <KeyboardChatScrollView style={{ flex: 1 }}>
+          <KeyboardChatScrollView
+            style={{
+              flex: 1,
+            }}
+          >
             <Text>lorem ipsum</Text>
           </KeyboardChatScrollView>
 
-          <KeyboardStickyView offset={{ opened: headerHeight - 5, closed: 0 }}>
-            <View style={styles.inputContainer}>
+          <KeyboardStickyView offset={{ opened: 0, closed: 0 }}>
+            <View style={[styles.inputContainer]}>
               <Button
                 style={styles.mediaButton}
                 onPress={() => console.log("clicked")}
@@ -87,7 +91,7 @@ const ChatScreen = () => {
           </KeyboardStickyView>
         </View>
       </BackgroundView>
-    </SafeAreaView>
+    </View>
   );
 };
 
