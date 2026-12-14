@@ -1,12 +1,17 @@
-import { StyleSheet } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import { Stack } from "expo-router";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import LogoImage from "@/assets/images/logo.png";
+
 const AuthLayout = () => {
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View style={styles.imageContainer}>
+        <Image style={styles.image} source={LogoImage} resizeMode="contain" />
+      </View>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="signup" />
         <Stack.Screen name="signin" />
@@ -18,4 +23,12 @@ const AuthLayout = () => {
 
 export default AuthLayout;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  imageContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  image: {
+    width: "50%",
+  },
+});
