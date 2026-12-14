@@ -22,7 +22,8 @@ export default Button;
 
 const styles = StyleSheet.create({
   button: {
-    alignSelf: "flex-start",
+    alignItems: "center",
+    justifyContent: "center",
   },
   pressed: {
     opacity: 0.6,

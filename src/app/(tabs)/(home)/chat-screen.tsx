@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,8 +12,14 @@ import Button from "@/components/UI/Button";
 import dropletImage from "@/assets/images/droplet.jpeg";
 
 const ChatScreen = () => {
+  const [messageText, setMessageText] = useState("");
+
+  useEffect(() => {
+    console.log(messageText);
+  }, [messageText]);
+
   return (
-    <SafeAreaView edges={["bottom", "right", "left"]} style={styles.container}>
+    <SafeAreaView edges={["right", "left"]} style={styles.container}>
       <BackgroundView source={dropletImage}>
         <Text>lorem ipsum</Text>
       </BackgroundView>
@@ -23,10 +30,20 @@ const ChatScreen = () => {
         >
           <Ionicons name="add" size={24} color={COLORS["blue"]} />
         </Button>
-        <TextInput style={styles.inputBox} />
-        <Button style={styles.mediaButton}>
-          <Ionicons name="camera-outline" size={24} color={COLORS["blue"]} />
-        </Button>
+        <TextInput
+          style={styles.inputBox}
+          value={messageText}
+          onChangeText={setMessageText}
+        />
+        {!messageText ? (
+          <Button style={styles.mediaButton}>
+            <Ionicons name="camera-outline" size={24} color={COLORS["blue"]} />
+          </Button>
+        ) : (
+          <Button style={styles.mediaButton}>
+            <Ionicons name="send-outline" size={24} color={COLORS["blue"]} />
+          </Button>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -37,13 +54,13 @@ export default ChatScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#fff",
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 8,
     paddingHorizontal: 10,
-    height: 50,
     gap: 16,
   },
   inputBox: {
@@ -52,6 +69,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     borderColor: COLORS["lightgrey"],
     paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   mediaButton: {
     alignItems: "center",
