@@ -11,7 +11,14 @@ import {
 import { Stack } from "expo-router";
 import { useHeaderHeight } from "expo-router/build/react-navigation/index.js";
 
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  KeyboardChatScrollView,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import { Feather, Ionicons } from "@expo/vector-icons";
 
@@ -35,49 +42,52 @@ const ChatScreen = () => {
   }, [messageText]);
 
   return (
-    <View style={styles.container}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={headerHeight}
-        style={styles.container}
-      >
-        <BackgroundView source={dropletImage}>
-          <Text>lorem ipsum</Text>
-        </BackgroundView>
-        <View style={styles.inputContainer}>
-          <Button
-            style={styles.mediaButton}
-            onPress={() => console.log("clicked")}
-          >
-            <Ionicons name="add" size={24} color={COLORS["blue"]} />
-          </Button>
-          <TextInput
-            ref={inputRef}
-            style={styles.inputBox}
-            value={messageText}
-            onChangeText={setMessageText}
-            onSubmitEditing={sendMessage}
-            returnKeyType="send"
-          />
-          {!messageText ? (
-            <Button style={styles.mediaButton}>
-              <Ionicons
-                name="camera-outline"
-                size={24}
-                color={COLORS["blue"]}
+    <SafeAreaView edges={["right", "left"]} style={styles.container}>
+      <BackgroundView source={dropletImage}>
+        <View style={{ flex: 1 }}>
+          <KeyboardChatScrollView style={{ flex: 1 }}>
+            <Text>lorem ipsum</Text>
+          </KeyboardChatScrollView>
+
+          <KeyboardStickyView offset={{ opened: headerHeight - 5, closed: 0 }}>
+            <View style={styles.inputContainer}>
+              <Button
+                style={styles.mediaButton}
+                onPress={() => console.log("clicked")}
+              >
+                <Ionicons name="add" size={24} color={COLORS["blue"]} />
+              </Button>
+
+              <TextInput
+                ref={inputRef}
+                style={styles.inputBox}
+                value={messageText}
+                onChangeText={setMessageText}
+                onSubmitEditing={sendMessage}
+                returnKeyType="send"
               />
-            </Button>
-          ) : (
-            <Button
-              onPress={sendMessage}
-              style={[styles.mediaButton, styles.sendButton]}
-            >
-              <Feather name="send" size={20} color="white" />
-            </Button>
-          )}
+
+              {!messageText ? (
+                <Button style={styles.mediaButton}>
+                  <Ionicons
+                    name="camera-outline"
+                    size={24}
+                    color={COLORS["blue"]}
+                  />
+                </Button>
+              ) : (
+                <Button
+                  onPress={sendMessage}
+                  style={[styles.mediaButton, styles.sendButton]}
+                >
+                  <Feather name="send" size={20} color="white" />
+                </Button>
+              )}
+            </View>
+          </KeyboardStickyView>
         </View>
-      </KeyboardAvoidingView>
-    </View>
+      </BackgroundView>
+    </SafeAreaView>
   );
 };
 
@@ -94,6 +104,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     gap: 16,
+    backgroundColor: "#fff",
   },
   inputBox: {
     flex: 1,
