@@ -13,6 +13,11 @@ import Input from "@/components/Input";
 import SubmitButton from "@/components/UI/SubmitButton";
 
 const SignupScreen = () => {
+  const inputChangehandler = (inputName: string, inputValue: string) => {
+    console.log("inputName ", inputName);
+    console.log("inputValue ", inputValue);
+  };
+
   return (
     <AuthContainer>
       <KeyboardAwareScrollView
@@ -23,6 +28,7 @@ const SignupScreen = () => {
         <View style={styles.form}>
           <Input
             label="First Name"
+            onChangeText={(text) => inputChangehandler("firstName", text)}
             icon={
               <Ionicons
                 name="person-outline"
@@ -33,6 +39,7 @@ const SignupScreen = () => {
           />
           <Input
             label="Last Name"
+            onChangeText={(text) => inputChangehandler("lastName", text)}
             icon={
               <Ionicons
                 name="person-outline"
@@ -43,12 +50,15 @@ const SignupScreen = () => {
           />
           <Input
             label="Email"
+            onChangeText={(text) => inputChangehandler("email", text)}
             icon={
               <Ionicons name="mail-outline" size={20} color={COLORS["grey"]} />
             }
           />
           <Input
             label="password"
+            onChangeText={(text) => inputChangehandler("password", text)}
+            secureTextEntry
             icon={
               <Ionicons
                 name="lock-open-outline"
@@ -56,7 +66,6 @@ const SignupScreen = () => {
                 color={COLORS["grey"]}
               />
             }
-            secureTextEntry
           />
 
           <View style={{ marginTop: 20, gap: 8 }}>
