@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Link } from "expo-router";
@@ -9,14 +10,20 @@ import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { COLORS } from "@/constants/colors";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 import AuthContainer from "@/components/auth/AuthContainer";
 import Input from "@/components/Input";
 import SubmitButton from "@/components/UI/SubmitButton";
 
+import { signup } from "@/services/auth";
+
 import { SignupFormData, signupSchema } from "@/schemas/signupSchema";
 
 const SignupScreen = () => {
+  const setUser = useAuthStore((state) => state.setUser);
+  const user = useAuthStore((state) => state.user);
+
   const {
     control,
     handleSubmit,
@@ -31,9 +38,25 @@ const SignupScreen = () => {
     },
   });
 
-  const onSubmit = (data: SignupFormData) => {
-    console.log("Signup Form Data:", data);
+  const onSubmit = async (data: SignupFormData) => {
+    try {
+      const user = await signup(data.email, data.password);
+
+      console.log("Registered user:", user.uid);
+      setUser({
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+      });
+    } catch (error) {
+      console.log(error);
+    }
   };
+
+  useEffect(() => {
+    console.log(user);
+  }, [user]);
 
   return (
     <AuthContainer>

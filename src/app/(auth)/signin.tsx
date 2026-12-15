@@ -8,6 +8,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { app } from "@/lib/firebase";
 import { COLORS } from "@/constants/colors";
 
 import AuthContainer from "@/components/auth/AuthContainer";
@@ -32,6 +33,8 @@ const SigninScreen = () => {
   const onSubmit = (data: signinFormData) => {
     console.log("Signin Form Data:", data);
   };
+
+  console.log(app);
 
   return (
     <AuthContainer style={{ paddingTop: 20 }}>
