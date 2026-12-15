@@ -1,13 +1,52 @@
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
 } from "firebase/auth";
+import {
+  child,
+  getDatabase,
+  ref,
+  serverTimestamp,
+  set,
+} from "firebase/database";
 
 import { auth } from "@/lib/firebase";
 
-export const signup = async (email: string, password: string) => {
-  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+import { SignupFormData } from "@/schemas/signupSchema";
+
+type NewUser = Omit<SignupFormData, "password"> & {
+  userId: string;
+};
+
+const createUser = ({ firstName, lastName, email, userId }: NewUser) =>
+  set(ref(getDatabase(), `users/${userId}`), {
+    firstName,
+    lastName,
+    fullName: `${firstName} ${lastName}`.toLowerCase(),
+    email,
+    userId,
+    signupDate: serverTimestamp(),
+  });
+
+export const signup = async ({ password, ...data }: SignupFormData) => {
+  const { user } = await createUserWithEmailAndPassword(
+    auth,
+    data.email,
+    password,
+  );
+
+  try {
+    await updateProfile(user, {
+      displayName: `${data.firstName} ${data.lastName}`,
+    });
+    await createUser({ ...data, userId: user.uid });
+  } catch (error) {
+    await deleteUser(user).catch(console.error);
+    throw error;
+  }
 
   return user;
 };

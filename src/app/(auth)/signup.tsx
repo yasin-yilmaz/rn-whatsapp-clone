@@ -42,7 +42,7 @@ const SignupScreen = () => {
 
   const onSubmit = async (data: SignupFormData) => {
     try {
-      const user = await signup(data.email, data.password);
+      const user = await signup(data);
 
       setUser({
         uid: user.uid,
