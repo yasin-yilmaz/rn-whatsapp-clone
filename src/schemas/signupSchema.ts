@@ -10,3 +10,10 @@ export const signupSchema = z.object({
 });
 
 export type SignupFormData = z.infer<typeof signupSchema>;
+
+export const signupDefaultValues: SignupFormData = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+};

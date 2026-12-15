@@ -16,3 +16,16 @@ export const zustandStorage: StateStorage = {
     storage.remove(name);
   },
 };
+
+// Firebase Promise döndüren metotlar bekliyor, o yüzden async
+export const firebaseStorage = {
+  setItem: async (key: string, value: string) => {
+    storage.set(key, value);
+  },
+  getItem: async (key: string) => {
+    return storage.getString(key) ?? null;
+  },
+  removeItem: async (key: string) => {
+    storage.remove(key);
+  },
+};

@@ -1,40 +1,51 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useEffect } from "react";
+import { Alert, StyleSheet, Text, View } from "react-native";
 
 import { Link } from "expo-router";
 
+import { FirebaseError } from "firebase/app";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { Controller, useForm } from "react-hook-form";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { app } from "@/lib/firebase";
+import { app, auth } from "@/lib/firebase";
 import { COLORS } from "@/constants/colors";
 
 import AuthContainer from "@/components/auth/AuthContainer";
+import AuthFooter from "@/components/auth/AuthFooter";
 import Input from "@/components/Input";
 import SubmitButton from "@/components/UI/SubmitButton";
 
-import { signinFormData, signinSchema } from "@/schemas/signinSchema";
+import {
+  signinFormData,
+  signinSchema,
+  singinDefaultValues,
+} from "@/schemas/signinSchema";
 
 const SigninScreen = () => {
   const {
     control,
     handleSubmit,
-    formState: { isValid },
+    formState: { isValid, isSubmitting },
   } = useForm<signinFormData>({
     resolver: zodResolver(signinSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: singinDefaultValues,
   });
 
-  const onSubmit = (data: signinFormData) => {
-    console.log("Signin Form Data:", data);
+  const onSubmit = async ({ email, password }: signinFormData) => {
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
-  console.log(app);
+  useEffect(() => {
+    console.log(JSON.stringify(auth.currentUser, null, 2));
+  }, []);
 
   return (
     <AuthContainer style={{ paddingTop: 20 }}>
@@ -87,19 +98,14 @@ const SigninScreen = () => {
               );
             }}
           />
-          <View style={{ marginTop: 20, gap: 8 }}>
-            <SubmitButton
-              disabled={!isValid}
-              label="Submit"
-              onPress={handleSubmit(onSubmit)}
-            />
-            <Text style={styles.footerText}>
-              Don't have an account?{" "}
-              <Link href="/signup" style={styles.link}>
-                Sign up
-              </Link>
-            </Text>
-          </View>
+          <AuthFooter
+            onSubmit={handleSubmit(onSubmit)}
+            disabled={!isValid}
+            isSubmitting={isSubmitting}
+            question="Don't have an account?"
+            linkText="Sign up"
+            href="/signup"
+          />
         </View>
       </KeyboardAwareScrollView>
     </AuthContainer>

@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  ActivityIndicator,
   Pressable,
   PressableProps,
   StyleProp,
@@ -18,18 +19,29 @@ type Props = {
   label?: string;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  isSubmiting?: boolean;
 };
 
-const SubmitButton = ({ disabled, label, onPress, style }: Props) => {
+const SubmitButton = ({
+  disabled,
+  label,
+  onPress,
+  style,
+  isSubmiting = false,
+}: Props) => {
   return (
     <Button
       style={[styles.button, disabled && { opacity: 0.6 }, style]}
       disabled={disabled}
       onPress={onPress}
     >
-      <Text style={{ color: disabled ? COLORS["grey"] : "white" }}>
-        {label || "Submit"}
-      </Text>
+      {!isSubmiting ? (
+        <Text style={{ color: disabled ? COLORS["grey"] : "white" }}>
+          {label || "Submit"}
+        </Text>
+      ) : (
+        <ActivityIndicator size="small" color="white" />
+      )}
     </Button>
   );
 };
