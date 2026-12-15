@@ -21,12 +21,7 @@ const Input = ({ label, icon, errorText, ...props }: Props) => {
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
 
-      <View
-        style={[
-          styles.inputContainer,
-          errorText && { borderColor: "red", backgroundColor: "pink" },
-        ]}
-      >
+      <View style={[styles.inputContainer, errorText && styles.inputError]}>
         {icon && <View>{icon}</View>}
         <TextInput
           style={styles.input}
@@ -87,5 +82,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Roboto-Regular",
     letterSpacing: 0.3,
+  },
+  inputError: {
+    borderColor: "red",
+    backgroundColor: "pink",
   },
 });
