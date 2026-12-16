@@ -61,9 +61,8 @@ const SignupScreen = () => {
       <KeyboardAwareScrollView
         bottomOffset={100}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
       >
-        <View style={styles.form}>
+        <View style={{ marginTop: 50 }}>
           <Controller
             control={control}
             name="firstName"
@@ -168,8 +167,6 @@ const SignupScreen = () => {
 export default SignupScreen;
 
 const styles = StyleSheet.create({
-  content: {},
-  form: {},
   footerText: {
     textAlign: "center",
     color: COLORS.grey,

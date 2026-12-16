@@ -13,6 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { app, auth } from "@/lib/firebase";
 import { COLORS } from "@/constants/colors";
+import { getAuthError } from "@/utils/authErrors";
 
 import AuthContainer from "@/components/auth/AuthContainer";
 import AuthFooter from "@/components/auth/AuthFooter";
@@ -29,7 +30,9 @@ const SigninScreen = () => {
   const {
     control,
     handleSubmit,
-    formState: { isValid, isSubmitting },
+    formState: { isValid, isSubmitting, errors },
+    setError,
+    clearErrors,
   } = useForm<signinFormData>({
     resolver: zodResolver(signinSchema),
     defaultValues: singinDefaultValues,
@@ -40,12 +43,11 @@ const SigninScreen = () => {
       await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (error) {
       console.log(error);
+
+      const { field, message } = getAuthError(error);
+      setError(field, { message });
     }
   };
-
-  useEffect(() => {
-    console.log(JSON.stringify(auth.currentUser, null, 2));
-  }, []);
 
   return (
     <AuthContainer style={{ paddingTop: 20 }}>
@@ -53,7 +55,7 @@ const SigninScreen = () => {
         bottomOffset={130}
         keyboardShouldPersistTaps="handled"
       >
-        <View>
+        <View style={{ marginTop: 50 }}>
           <Controller
             control={control}
             name="email"
@@ -62,7 +64,10 @@ const SigninScreen = () => {
                 <Input
                   label="Email"
                   value={value}
-                  onChangeText={onChange}
+                  onChangeText={(text) => {
+                    onChange(text);
+                    clearErrors("root");
+                  }}
                   errorText={error?.message}
                   keyboardType="email-address"
                   icon={
@@ -84,7 +89,10 @@ const SigninScreen = () => {
                 <Input
                   label="Password"
                   value={value}
-                  onChangeText={onChange}
+                  onChangeText={(text) => {
+                    onChange(text);
+                    clearErrors("root");
+                  }}
                   errorText={error?.message}
                   secureTextEntry
                   icon={
@@ -98,6 +106,11 @@ const SigninScreen = () => {
               );
             }}
           />
+          {errors.root && (
+            <Text style={{ color: "red", textAlign: "center" }}>
+              {errors.root.message}
+            </Text>
+          )}
           <AuthFooter
             onSubmit={handleSubmit(onSubmit)}
             disabled={!isValid}

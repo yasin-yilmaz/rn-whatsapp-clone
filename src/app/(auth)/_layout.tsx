@@ -9,10 +9,8 @@ import LogoImage from "@/assets/images/logo.png";
 const AuthLayout = () => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
-      <View style={styles.imageContainer}>
-        <Image style={styles.image} source={LogoImage} resizeMode="contain" />
-      </View>
       <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
         <Stack.Screen name="signup" />
         <Stack.Screen name="signin" />
         <Stack.Screen name="forget-password" />
