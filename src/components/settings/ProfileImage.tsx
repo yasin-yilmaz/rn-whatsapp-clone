@@ -1,15 +1,12 @@
-import React from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, Image, StyleSheet, View } from "react-native";
 
-import {
-  FontAwesome,
-  FontAwesome5,
-  FontAwesome6,
-  Ionicons,
-} from "@expo/vector-icons";
+import { FontAwesome } from "@expo/vector-icons";
 
 import { COLORS } from "@/constants/colors";
+import { pickImageLauncher } from "@/utils/pickImageLauncher";
 
+import Button from "@/components/UI/Button";
 import UserImage from "@/assets/images/userImage.jpeg";
 
 type Props = {
@@ -17,16 +14,34 @@ type Props = {
 };
 
 const ProfileImage = ({ size }: Props) => {
+  const [image, setImage] = useState<string | null>(null);
+
+  const pickImageHandler = async () => {
+    const result = await pickImageLauncher();
+
+    if (!result) {
+      return;
+    }
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
+  useEffect(() => {
+    console.log("selected Image: ", image);
+  }, [image]);
+
   return (
-    <View>
+    <Button onPress={pickImageHandler}>
       <Image
-        source={UserImage}
+        source={image ? { uri: image } : UserImage}
         style={[styles.profilePhoto, { width: size, height: size }]}
       />
       <View style={styles.editIcon}>
         <FontAwesome name="pencil" size={16} />
       </View>
-    </View>
+    </Button>
   );
 };
 
