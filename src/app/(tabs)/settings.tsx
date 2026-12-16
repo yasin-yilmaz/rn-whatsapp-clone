@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 
 import { Controller, useForm } from "react-hook-form";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -10,16 +10,18 @@ import { COLORS } from "@/constants/colors";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/form/Input";
+import Button from "@/components/UI/Button";
 import PageContainer from "@/components/UI/PageContainer";
 import PageTitle from "@/components/UI/PageTitle";
 import SubmitButton from "@/components/UI/SubmitButton";
 
-import { updateUserData } from "@/services/auth";
+import { logout, updateUserData } from "@/services/auth";
 
 import { SettingsFormData, settingsSchema } from "@/schemas/settingsSchema";
 
 const SettingsScreen = () => {
   const profile = useAuthStore((state) => state.profile);
+  const user = useAuthStore((state) => state.user);
 
   const {
     control,
@@ -39,10 +41,22 @@ const SettingsScreen = () => {
 
     try {
       await updateUserData(profile.userId, data);
+      Alert.alert("Sucess", "User Profile Updated Successfully");
     } catch (error) {
-      console.log(error);
+      console.error("Kullanıcı güncellenemedi:", error);
+
+      const code = (error as { code?: string }).code;
+
+      setError("root", {
+        message:
+          code === "PERMISSION_DENIED"
+            ? "Bu işlem için yetkiniz yok."
+            : "Bilgiler kaydedilemedi. Lütfen tekrar deneyin.",
+      });
     }
   };
+
+  console.log(user);
 
   return (
     <PageContainer>
@@ -136,12 +150,19 @@ const SettingsScreen = () => {
               );
             }}
           />
-          <SubmitButton
-            label="Update"
-            disabled={!isValid || !isDirty}
-            isSubmiting={isSubmitting}
-            onPress={handleSubmit(saveHandler)}
-          />
+          <View style={{ gap: 16 }}>
+            <SubmitButton
+              label="Update"
+              disabled={!isValid || !isDirty}
+              isSubmiting={isSubmitting}
+              onPress={handleSubmit(saveHandler)}
+            />
+            <SubmitButton
+              label="Logout"
+              onPress={logout}
+              style={{ backgroundColor: COLORS["red"] }}
+            />
+          </View>
         </View>
       </KeyboardAwareScrollView>
     </PageContainer>
