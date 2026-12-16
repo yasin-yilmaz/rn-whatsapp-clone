@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { Controller, useForm } from "react-hook-form";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,19 +12,19 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Input from "@/components/form/Input";
 import PageContainer from "@/components/UI/PageContainer";
 import PageTitle from "@/components/UI/PageTitle";
+import SubmitButton from "@/components/UI/SubmitButton";
+
+import { updateUserData } from "@/services/auth";
 
 import { SettingsFormData, settingsSchema } from "@/schemas/settingsSchema";
 
 const SettingsScreen = () => {
-  const user = useAuthStore((state) => state.user);
   const profile = useAuthStore((state) => state.profile);
-
-  console.log(profile);
 
   const {
     control,
     handleSubmit,
-    formState: { isValid, isSubmitting, errors },
+    formState: { isValid, isSubmitting, errors, isDirty },
     setError,
   } = useForm<SettingsFormData>({
     mode: "onChange",
@@ -33,70 +34,33 @@ const SettingsScreen = () => {
     },
   });
 
+  const saveHandler = async (data: SettingsFormData) => {
+    if (!profile?.userId) return;
+
+    try {
+      await updateUserData(profile.userId, data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <PageContainer>
       <PageTitle title="Settings" />
-      <View>
-        <Controller
-          control={control}
-          name="firstName"
-          render={({ field: { value, onChange }, fieldState: { error } }) => (
-            <Input
-              label="First Name"
-              value={value}
-              onChangeText={onChange}
-              errorText={error?.message}
-              icon={
-                <Ionicons name="person-outline" size={20} color={COLORS.grey} />
-              }
-            />
-          )}
-        />
-        <Controller
-          control={control}
-          name="lastName"
-          render={({ field: { value, onChange }, fieldState: { error } }) => (
-            <Input
-              label="Last Name"
-              value={value}
-              onChangeText={onChange}
-              errorText={error?.message}
-              icon={
-                <Ionicons name="person-outline" size={20} color={COLORS.grey} />
-              }
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="email"
-          render={({ field: { value, onChange }, fieldState: { error } }) => {
-            return (
+      <KeyboardAwareScrollView
+        bottomOffset={130}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View>
+          <Controller
+            control={control}
+            name="firstName"
+            render={({ field: { value, onChange }, fieldState: { error } }) => (
               <Input
-                label="Email"
+                label="First Name"
                 value={value}
                 onChangeText={onChange}
                 errorText={error?.message}
-                keyboardType="email-address"
-                icon={
-                  <Ionicons name="mail-outline" size={20} color={COLORS.grey} />
-                }
-              />
-            );
-          }}
-        />
-        <Controller
-          control={control}
-          name="about"
-          render={({ field: { value, onChange }, fieldState: { error } }) => {
-            return (
-              <Input
-                label="About"
-                value={value}
-                onChangeText={onChange}
-                errorText={error?.message}
-                keyboardType="email-address"
                 icon={
                   <Ionicons
                     name="person-outline"
@@ -104,12 +68,82 @@ const SettingsScreen = () => {
                     color={COLORS.grey}
                   />
                 }
-                maxLength={255}
               />
-            );
-          }}
-        />
-      </View>
+            )}
+          />
+          <Controller
+            control={control}
+            name="lastName"
+            render={({ field: { value, onChange }, fieldState: { error } }) => (
+              <Input
+                label="Last Name"
+                value={value}
+                onChangeText={onChange}
+                errorText={error?.message}
+                icon={
+                  <Ionicons
+                    name="person-outline"
+                    size={20}
+                    color={COLORS.grey}
+                  />
+                }
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="email"
+            render={({ field: { value, onChange }, fieldState: { error } }) => {
+              return (
+                <Input
+                  label="Email"
+                  value={value}
+                  onChangeText={onChange}
+                  errorText={error?.message}
+                  keyboardType="email-address"
+                  icon={
+                    <Ionicons
+                      name="mail-outline"
+                      size={20}
+                      color={COLORS.grey}
+                    />
+                  }
+                />
+              );
+            }}
+          />
+          <Controller
+            control={control}
+            name="about"
+            render={({ field: { value, onChange }, fieldState: { error } }) => {
+              return (
+                <Input
+                  label="About"
+                  value={value}
+                  onChangeText={onChange}
+                  errorText={error?.message}
+                  keyboardType="email-address"
+                  icon={
+                    <Ionicons
+                      name="person-outline"
+                      size={20}
+                      color={COLORS.grey}
+                    />
+                  }
+                  maxLength={255}
+                />
+              );
+            }}
+          />
+          <SubmitButton
+            label="Update"
+            disabled={!isValid || !isDirty}
+            isSubmiting={isSubmitting}
+            onPress={handleSubmit(saveHandler)}
+          />
+        </View>
+      </KeyboardAwareScrollView>
     </PageContainer>
   );
 };

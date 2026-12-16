@@ -13,8 +13,6 @@ const Tabslayout = () => {
   const subscribe = useAuthStore((s) => s.subscribe);
   const isLoading = useAuthStore((s) => s.isLoading);
 
-  console.log(uid);
-
   useEffect(() => {
     if (!uid) return;
     subscribe(uid);

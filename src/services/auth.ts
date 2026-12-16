@@ -12,10 +12,12 @@ import {
   ref,
   serverTimestamp,
   set,
+  update,
 } from "firebase/database";
 
 import { auth } from "@/lib/firebase";
 
+import { SettingsFormData } from "@/schemas/settingsSchema";
 import { SignupFormData } from "@/schemas/signupSchema";
 
 type NewUser = Omit<SignupFormData, "password"> & {
@@ -70,4 +72,15 @@ export const login = async (email: string, password: string) => {
 
 export const logout = async () => {
   await signOut(auth);
+};
+
+export const updateUserData = async (
+  userId: string,
+  updatedData: SettingsFormData,
+) => {
+  const fullName = `${updatedData.firstName} ${updatedData.lastName}`;
+
+  const dbRef = ref(getDatabase());
+  const childRef = child(dbRef, `users/${userId}`);
+  await update(childRef, { updatedData, fullName });
 };
