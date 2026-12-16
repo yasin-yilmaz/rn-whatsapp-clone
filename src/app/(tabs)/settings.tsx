@@ -1,4 +1,4 @@
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Controller, useForm } from "react-hook-form";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -10,6 +10,7 @@ import { COLORS } from "@/constants/colors";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/form/Input";
+import ProfileImage from "@/components/settings/ProfileImage";
 import Button from "@/components/UI/Button";
 import PageContainer from "@/components/UI/PageContainer";
 import PageTitle from "@/components/UI/PageTitle";
@@ -61,10 +62,17 @@ const SettingsScreen = () => {
   return (
     <PageContainer>
       <PageTitle title="Settings" />
+
       <KeyboardAwareScrollView
         bottomOffset={130}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.formContainer}
       >
+        <View style={{ marginVertical: 16 }}>
+          <ProfileImage size={80} />
+        </View>
+
         <View>
           <Controller
             control={control}
@@ -174,5 +182,8 @@ export default SettingsScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  formContainer: {
+    alignItems: "center",
   },
 });
