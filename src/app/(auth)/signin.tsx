@@ -17,7 +17,7 @@ import { getAuthError } from "@/utils/authErrors";
 
 import AuthContainer from "@/components/auth/AuthContainer";
 import AuthFooter from "@/components/auth/AuthFooter";
-import Input from "@/components/Input";
+import Input from "@/components/form/Input";
 import SubmitButton from "@/components/UI/SubmitButton";
 
 import {

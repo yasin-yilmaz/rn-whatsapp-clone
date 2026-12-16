@@ -7,6 +7,7 @@ import {
 } from "firebase/auth";
 import {
   child,
+  get,
   getDatabase,
   ref,
   serverTimestamp,
@@ -21,6 +22,11 @@ type NewUser = Omit<SignupFormData, "password"> & {
   userId: string;
 };
 
+type User = NewUser & {
+  fullName: string;
+  signupDate: number;
+};
+
 const createUser = ({ firstName, lastName, email, userId }: NewUser) =>
   set(ref(getDatabase(), `users/${userId}`), {
     firstName,
@@ -30,6 +36,11 @@ const createUser = ({ firstName, lastName, email, userId }: NewUser) =>
     userId,
     signupDate: serverTimestamp(),
   });
+
+export const getUser = async (userId: string): Promise<User | null> => {
+  const snapshot = await get(ref(getDatabase(), `users/${userId}`));
+  return snapshot.exists() ? (snapshot.val() as User) : null;
+};
 
 export const signup = async ({ password, ...data }: SignupFormData) => {
   const { user } = await createUserWithEmailAndPassword(
