@@ -56,8 +56,6 @@ const RootLayout = () => {
 
   const isAuthenticated = !!user;
 
-  console.log(profile);
-
   return (
     <>
       <StatusBar style="dark" />

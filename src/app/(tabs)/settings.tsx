@@ -60,8 +60,6 @@ const SettingsScreen = () => {
     }
   };
 
-  console.log(profile);
-
   return (
     <PageContainer>
       <PageTitle title="Settings" />
