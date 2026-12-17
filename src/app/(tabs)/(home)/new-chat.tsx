@@ -13,8 +13,6 @@ import { searchUser } from "@/services/user.service";
 
 import { TUserProfile } from "@/types/User.type";
 
-// Yolu searchUser'ın bulunduğu dosyaya göre düzelt
-
 const NewChatScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [users, setUsers] = useState<Record<string, TUserProfile> | undefined>(

@@ -1,16 +1,10 @@
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
+
+import { Link } from "expo-router";
 
 import { COLORS } from "@/constants/colors";
 
 import UserImage from "@/assets/images/userImage.jpeg";
-
-import ProfileImage from "../settings/ProfileImage";
 
 import { TUserProfile } from "@/types/User.type";
 
@@ -22,13 +16,18 @@ const SearchResultsItem = ({ profile }: Props) => {
   const { photoURL } = profile;
 
   return (
-    <TouchableWithoutFeedback>
+    <Link
+      href={{
+        pathname: "/(tabs)/(home)",
+        params: { userId: profile.userId },
+      }}
+    >
       <View style={styles.container}>
         <Image
           source={photoURL ? { uri: photoURL } : UserImage}
           style={styles.profileImage}
         />
-        <View style={styles.textContainer}>
+        <View>
           <Text style={styles.title} numberOfLines={1}>
             {profile.fullName}
           </Text>
@@ -37,7 +36,7 @@ const SearchResultsItem = ({ profile }: Props) => {
           </Text>
         </View>
       </View>
-    </TouchableWithoutFeedback>
+    </Link>
   );
 };
 
@@ -53,7 +52,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     minHeight: 50,
   },
-  textContainer: {},
   title: {
     fontFamily: "Roboto-Medium",
     fontSize: 16,

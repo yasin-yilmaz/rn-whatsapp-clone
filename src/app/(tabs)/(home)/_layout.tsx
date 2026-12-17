@@ -7,7 +7,7 @@ export const unstable_settings = {
 const ChatLayout = () => {
   return (
     <Stack>
-      <Stack.Screen name="index" />
+      <Stack.Screen name="index" options={{ presentation: "card" }} />
       <Stack.Screen
         name="new-chat"
         options={{
