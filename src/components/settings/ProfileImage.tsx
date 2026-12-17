@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Alert, Image, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  StyleSheet,
+  View,
+} from "react-native";
 
 import { FontAwesome } from "@expo/vector-icons";
 
@@ -47,14 +53,24 @@ const ProfileImage = ({ size, uri, onChange, onUploadingChange }: Props) => {
 
   const source = localUri ?? uri;
 
-  console.log(source);
-
   return (
     <Button onPress={pickImageHandler}>
-      <Image
-        source={source ? { uri: source } : UserImage}
-        style={[styles.profilePhoto, { width: size, height: size }]}
-      />
+      {isUploading ? (
+        <View
+          style={[
+            styles.profilePhoto,
+            styles.loading,
+            { width: size, height: size },
+          ]}
+        >
+          <ActivityIndicator size="large" />
+        </View>
+      ) : (
+        <Image
+          source={uri ? { uri } : UserImage}
+          style={[styles.profilePhoto, { width: size, height: size }]}
+        />
+      )}
       <View style={styles.editIcon}>
         <FontAwesome name="pencil" size={16} />
       </View>
@@ -77,5 +93,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS["lightgrey"],
     borderRadius: 20,
     padding: 8,
+  },
+  loading: {
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

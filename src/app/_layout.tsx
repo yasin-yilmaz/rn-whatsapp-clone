@@ -22,6 +22,8 @@ const RootLayout = () => {
   const setUser = useAuthStore((state) => state.setUser);
   const setIsLoading = useAuthStore((state) => state.setIsLoading);
 
+  const profile = useAuthStore((state) => state.profile);
+
   useEffect(
     () =>
       onAuthStateChanged(auth, (firebaseUser) => {
@@ -53,6 +55,8 @@ const RootLayout = () => {
   }
 
   const isAuthenticated = !!user;
+
+  console.log(profile);
 
   return (
     <>
