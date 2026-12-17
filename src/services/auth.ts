@@ -39,11 +39,6 @@ const createUser = ({ firstName, lastName, email, userId }: NewUser) =>
     signupDate: serverTimestamp(),
   });
 
-export const getUser = async (userId: string): Promise<User | null> => {
-  const snapshot = await get(ref(getDatabase(), `users/${userId}`));
-  return snapshot.exists() ? (snapshot.val() as User) : null;
-};
-
 export const signup = async ({ password, ...data }: SignupFormData) => {
   const { user } = await createUserWithEmailAndPassword(
     auth,

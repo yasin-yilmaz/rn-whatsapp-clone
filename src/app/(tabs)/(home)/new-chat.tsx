@@ -1,49 +1,70 @@
-import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { FontAwesome } from "@expo/vector-icons";
 
 import { COLORS } from "@/constants/colors";
-import { commonStyles } from "@/constants/styles";
 
+import SearchResults from "@/components/search/SearchResults";
 import PageContainer from "@/components/UI/PageContainer";
+import { useDebounce } from "@/hooks/useDebounce";
+
+import { searchUser } from "@/services/user.service";
+
+import { TUserProfile } from "@/types/User.type";
+
+// Yolu searchUser'ın bulunduğu dosyaya göre düzelt
 
 const NewChatScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [users, setUsers] = useState();
-  const [noResultFound, setNoResultFound] = useState(false);
+  const [users, setUsers] = useState<Record<string, TUserProfile> | undefined>(
+    undefined,
+  );
+  const [hasError, setHasError] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const debouncedSearch = useDebounce(searchTerm, 500);
+
+  useEffect(() => {
+    let ignore = false;
+    setHasError(false);
+
+    if (!debouncedSearch.trim()) {
+      setUsers(undefined);
+      setIsLoading(false);
+      return;
+    }
+
+    const runSearch = async () => {
+      setIsLoading(true);
+      const result = await searchUser(debouncedSearch);
+      if (ignore) return;
+
+      setHasError(result === undefined);
+      setUsers(result as Record<string, TUserProfile> | undefined);
+      setIsLoading(false);
+    };
+
+    runSearch();
+
+    return () => {
+      ignore = true;
+    };
+  }, [debouncedSearch]);
 
   return (
     <PageContainer>
       <View style={styles.searchContainer}>
         <FontAwesome name="search" size={15} color={COLORS["lightgrey"]} />
-        <TextInput placeholder="Search..." style={styles.searchBox} />
+        <TextInput
+          placeholder="Search..."
+          style={styles.searchBox}
+          onChangeText={setSearchTerm}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
       </View>
-      {!isLoading && noResultFound && (
-        <View style={[commonStyles.center, { gap: 20 }]}>
-          <FontAwesome
-            name="question"
-            size={56}
-            color={COLORS["lightgrey"]}
-            style={styles.noResultIcon}
-          />
-          <Text style={styles.noResultText}>No users found</Text>
-        </View>
-      )}
-      {!isLoading && !users && (
-        <View style={[commonStyles.center, { gap: 20 }]}>
-          <FontAwesome
-            name="users"
-            size={56}
-            color={COLORS["lightgrey"]}
-            style={styles.noResultIcon}
-          />
-          <Text style={styles.noResultText}>
-            Enter a name to search for a user
-          </Text>
-        </View>
-      )}
-      <View></View>
+      <SearchResults users={users} isLoading={isLoading} hasError={hasError} />
     </PageContainer>
   );
 };
@@ -64,13 +85,5 @@ const styles = StyleSheet.create({
   searchBox: {
     fontSize: 15,
     flex: 1,
-  },
-  noResultIcon: {
-    // marginBottom: 20,
-  },
-  noResultText: {
-    color: COLORS["text-primary"],
-    fontFamily: "Roboto-Regular",
-    letterSpacing: 0.3,
   },
 });

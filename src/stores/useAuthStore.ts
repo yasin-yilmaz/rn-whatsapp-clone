@@ -4,29 +4,14 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import { zustandStorage } from "@/lib/storage";
 
-export type UserProfile = {
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  email: string;
-  userId: string;
-  photoURL: string | null;
-  signupDate: number;
-};
-
-export type AuthUser = {
-  uid: string;
-  email: string | null;
-  displayName: string | null;
-  photoURL: string | null;
-};
+import { TAuthUser, TUserProfile } from "@/types/User.type";
 
 type AuthState = {
-  profile: UserProfile | null;
-  user: AuthUser | null;
+  profile: TUserProfile | null;
+  user: TAuthUser | null;
   isLoading: boolean;
 
-  setUser: (user: AuthUser | null) => void;
+  setUser: (user: TAuthUser | null) => void;
   setIsLoading: (isLoading: boolean) => void;
   subscribe: (uid: string) => () => void;
 };

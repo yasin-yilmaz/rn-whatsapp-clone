@@ -24,6 +24,7 @@ type Props = {
   uri?: string | null;
   onChange: (url: string) => void;
   onUploadingChange: (isUploading: boolean) => void;
+  showEdit: boolean;
 };
 
 const ProfileImage = ({ size, uri, onChange, onUploadingChange }: Props) => {
