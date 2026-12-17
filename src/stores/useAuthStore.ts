@@ -10,6 +10,7 @@ export type UserProfile = {
   fullName: string;
   email: string;
   userId: string;
+  photoURL: string | null;
   signupDate: number;
 };
 

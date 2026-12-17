@@ -11,6 +11,7 @@ export const settingsSchema = z.object({
     .min(3, "Min 3 charcters")
     .max(255, "Max 255 chracters")
     .optional(),
+  photoURL: z.string().optional().nullable(),
 });
 
 export type SettingsFormData = z.infer<typeof settingsSchema>;

@@ -76,11 +76,11 @@ export const logout = async () => {
 
 export const updateUserData = async (
   userId: string,
-  updatedData: SettingsFormData,
+  updatedData: Partial<SettingsFormData> & { photoURL?: string | null },
 ) => {
   const fullName = `${updatedData.firstName} ${updatedData.lastName}`;
 
   const dbRef = ref(getDatabase());
   const childRef = child(dbRef, `users/${userId}`);
-  await update(childRef, { updatedData, fullName });
+  await update(childRef, { ...updatedData, fullName });
 };

@@ -4,38 +4,55 @@ import { Alert, Image, StyleSheet, View } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 
 import { COLORS } from "@/constants/colors";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { pickImageLauncher } from "@/utils/pickImageLauncher";
 
 import Button from "@/components/UI/Button";
 import UserImage from "@/assets/images/userImage.jpeg";
 
+import { updateUserData } from "@/services/auth";
+import { uploadImage } from "@/services/uploadImage";
+
 type Props = {
   size: number;
+  uri?: string | null;
+  onChange: (url: string) => void;
+  onUploadingChange: (isUploading: boolean) => void;
 };
 
-const ProfileImage = ({ size }: Props) => {
-  const [image, setImage] = useState<string | null>(null);
+const ProfileImage = ({ size, uri, onChange, onUploadingChange }: Props) => {
+  const [localUri, setLocalUri] = useState<string>();
+  const [isUploading, setIsUploading] = useState(false);
 
   const pickImageHandler = async () => {
-    const result = await pickImageLauncher();
+    if (isUploading) return;
 
-    if (!result) {
-      return;
-    }
+    try {
+      const result = await pickImageLauncher();
+      if (!result || result.canceled) return;
 
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
+      const selected = result.assets[0].uri;
+      setLocalUri(selected);
+      setIsUploading(true);
+
+      onChange(await uploadImage(selected));
+    } catch (error) {
+      console.error("Fotoğraf yüklenemedi:", error);
+      Alert.alert("Hata", "Fotoğraf yüklenemedi, tekrar dene.");
+    } finally {
+      setLocalUri(undefined);
+      setIsUploading(false);
     }
   };
 
-  useEffect(() => {
-    console.log("selected Image: ", image);
-  }, [image]);
+  const source = localUri ?? uri;
+
+  console.log(source);
 
   return (
     <Button onPress={pickImageHandler}>
       <Image
-        source={image ? { uri: image } : UserImage}
+        source={source ? { uri: source } : UserImage}
         style={[styles.profilePhoto, { width: size, height: size }]}
       />
       <View style={styles.editIcon}>

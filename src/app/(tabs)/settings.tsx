@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Controller, useForm } from "react-hook-form";
@@ -11,7 +12,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import Input from "@/components/form/Input";
 import ProfileImage from "@/components/settings/ProfileImage";
-import Button from "@/components/UI/Button";
 import PageContainer from "@/components/UI/PageContainer";
 import PageTitle from "@/components/UI/PageTitle";
 import SubmitButton from "@/components/UI/SubmitButton";
@@ -22,13 +22,15 @@ import { SettingsFormData, settingsSchema } from "@/schemas/settingsSchema";
 
 const SettingsScreen = () => {
   const profile = useAuthStore((state) => state.profile);
-  const user = useAuthStore((state) => state.user);
+
+  const [isUploading, setIsUploading] = useState(false);
 
   const {
     control,
     handleSubmit,
-    formState: { isValid, isSubmitting, errors, isDirty },
+    formState: { isValid, isSubmitting, isDirty },
     setError,
+    reset,
   } = useForm<SettingsFormData>({
     mode: "onChange",
     resolver: zodResolver(settingsSchema),
@@ -42,6 +44,7 @@ const SettingsScreen = () => {
 
     try {
       await updateUserData(profile.userId, data);
+      reset(data);
       Alert.alert("Sucess", "User Profile Updated Successfully");
     } catch (error) {
       console.error("Kullanıcı güncellenemedi:", error);
@@ -57,7 +60,7 @@ const SettingsScreen = () => {
     }
   };
 
-  console.log(user);
+  console.log(profile);
 
   return (
     <PageContainer>
@@ -70,7 +73,18 @@ const SettingsScreen = () => {
         contentContainerStyle={styles.formContainer}
       >
         <View style={{ marginVertical: 16 }}>
-          <ProfileImage size={80} />
+          <Controller
+            control={control}
+            name="photoURL"
+            render={({ field: { value, onChange } }) => (
+              <ProfileImage
+                size={80}
+                uri={value}
+                onChange={onChange}
+                onUploadingChange={setIsUploading}
+              />
+            )}
+          />
         </View>
 
         <View>
@@ -161,7 +175,7 @@ const SettingsScreen = () => {
           <View style={{ gap: 16 }}>
             <SubmitButton
               label="Update"
-              disabled={!isValid || !isDirty}
+              disabled={!isValid || !isDirty || isUploading}
               isSubmiting={isSubmitting}
               onPress={handleSubmit(saveHandler)}
             />
