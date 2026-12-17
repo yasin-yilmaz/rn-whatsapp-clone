@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { Link } from "expo-router";
 
 import { COLORS } from "@/constants/colors";
+import { useChatUserStore } from "@/stores/useChatUserStore";
 
 import UserImage from "@/assets/images/userImage.jpeg";
 
@@ -13,14 +14,17 @@ type Props = {
 };
 
 const SearchResultsItem = ({ profile }: Props) => {
-  const { photoURL } = profile;
+  const setChatUser = useChatUserStore((state) => state.setChatUser);
+
+  const { photoURL, fullName, about } = profile;
 
   return (
     <Link
       href={{
-        pathname: "/(tabs)/(home)",
-        params: { userId: profile.userId },
+        pathname: "/chat/[id]",
+        params: { id: profile.userId },
       }}
+      onPress={() => setChatUser(profile)}
     >
       <View style={styles.container}>
         <Image
@@ -29,10 +33,10 @@ const SearchResultsItem = ({ profile }: Props) => {
         />
         <View>
           <Text style={styles.title} numberOfLines={1}>
-            {profile.fullName}
+            {fullName}
           </Text>
           <Text style={styles.subtitle} numberOfLines={1}>
-            {profile.about}
+            {about}
           </Text>
         </View>
       </View>

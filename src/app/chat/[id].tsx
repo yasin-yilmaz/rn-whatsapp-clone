@@ -1,40 +1,32 @@
 import { ComponentRef, useCallback, useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
-import { Stack } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/build/react-navigation/index.js";
 
 import {
   KeyboardChatScrollView,
   KeyboardStickyView,
 } from "react-native-keyboard-controller";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Feather, Ionicons } from "@expo/vector-icons";
 
 import { COLORS } from "@/constants/colors";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useChatUserStore } from "@/stores/useChatUserStore";
 
 import BackgroundView from "@/components/UI/BackgroundView";
 import Button from "@/components/UI/Button";
 import dropletImage from "@/assets/images/droplet.jpeg";
 
 const ChatScreen = () => {
+  const chatUser = useChatUserStore((state) => state.chatUser);
+  const authUser = useAuthStore((state) => state.user);
+
   const [messageText, setMessageText] = useState("");
 
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
-
-  const headerHeight = useHeaderHeight();
-  const insets = useSafeAreaInsets();
 
   const sendMessage = useCallback(() => {
     setMessageText("");
@@ -43,6 +35,7 @@ const ChatScreen = () => {
 
   return (
     <View style={[styles.container]}>
+      <Stack.Screen options={{ title: chatUser?.fullName }} />
       <BackgroundView source={dropletImage}>
         <View style={{ flex: 1 }}>
           <KeyboardChatScrollView
