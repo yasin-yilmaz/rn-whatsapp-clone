@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Link } from "expo-router";
 
+import { FirebaseError } from "firebase/app";
 import { Controller, useForm } from "react-hook-form";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
@@ -9,30 +11,49 @@ import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { COLORS } from "@/constants/colors";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { getAuthError } from "@/utils/authErrors";
 
 import AuthContainer from "@/components/auth/AuthContainer";
-import Input from "@/components/Input";
+import AuthFooter from "@/components/auth/AuthFooter";
+import Input from "@/components/form/Input";
 import SubmitButton from "@/components/UI/SubmitButton";
 
-import { SignupFormData, signupSchema } from "@/schemas/signupSchema";
+import { signup } from "@/services/auth";
+
+import {
+  signupDefaultValues,
+  SignupFormData,
+  signupSchema,
+} from "@/schemas/signupSchema";
 
 const SignupScreen = () => {
+  const setUser = useAuthStore((state) => state.setUser);
+
   const {
     control,
     handleSubmit,
-    formState: { isValid },
+    formState: { isValid, isSubmitting, errors },
+    setError,
   } = useForm<SignupFormData>({
     resolver: zodResolver(signupSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      password: "",
-    },
+    defaultValues: signupDefaultValues,
   });
 
-  const onSubmit = (data: SignupFormData) => {
-    console.log("Signup Form Data:", data);
+  const onSubmit = async (data: SignupFormData) => {
+    try {
+      const user = await signup(data);
+
+      setUser({
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+      });
+    } catch (error) {
+      const { field, message } = getAuthError(error);
+      setError(field, { message });
+    }
   };
 
   return (
@@ -40,9 +61,8 @@ const SignupScreen = () => {
       <KeyboardAwareScrollView
         bottomOffset={100}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
       >
-        <View style={styles.form}>
+        <View style={{ marginTop: 50 }}>
           <Controller
             control={control}
             name="firstName"
@@ -125,20 +145,19 @@ const SignupScreen = () => {
               );
             }}
           />
-
-          <View style={{ marginTop: 20, gap: 8 }}>
-            <SubmitButton
-              disabled={!isValid}
-              label="Submit"
-              onPress={handleSubmit(onSubmit)}
-            />
-            <Text style={styles.footerText}>
-              Already have an account?{" "}
-              <Link href="/signin" style={styles.link}>
-                Sign in
-              </Link>
+          {errors.root && (
+            <Text style={{ color: "red", textAlign: "center" }}>
+              {errors.root.message}
             </Text>
-          </View>
+          )}
+          <AuthFooter
+            onSubmit={handleSubmit(onSubmit)}
+            disabled={!isValid}
+            isSubmitting={isSubmitting}
+            question="Already have an account?"
+            linkText="Sign in"
+            href="/signin"
+          />
         </View>
       </KeyboardAwareScrollView>
     </AuthContainer>
@@ -148,8 +167,6 @@ const SignupScreen = () => {
 export default SignupScreen;
 
 const styles = StyleSheet.create({
-  content: {},
-  form: {},
   footerText: {
     textAlign: "center",
     color: COLORS.grey,

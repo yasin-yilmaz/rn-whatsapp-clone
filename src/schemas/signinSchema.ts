@@ -8,3 +8,8 @@ export const signinSchema = z.object({
 });
 
 export type signinFormData = z.infer<typeof signinSchema>;
+
+export const singinDefaultValues: signinFormData = {
+  email: "",
+  password: "",
+};
