@@ -7,4 +7,5 @@ export const COLORS = {
   "extra-lightgrey": "#ededed",
   "bg-muted": "#f4f8f7",
   "text-primary": "#1c1e21",
+  beige: "#fef5c3",
 };

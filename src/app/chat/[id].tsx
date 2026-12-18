@@ -1,4 +1,4 @@
-import { ComponentRef, useCallback, useRef, useState } from "react";
+import { ComponentRef, useCallback, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Stack, useLocalSearchParams } from "expo-router";
@@ -16,21 +16,37 @@ import { COLORS } from "@/constants/colors";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useChatUserStore } from "@/stores/useChatUserStore";
 
+import Bubble from "@/components/Bubble";
 import BackgroundView from "@/components/UI/BackgroundView";
 import Button from "@/components/UI/Button";
 import dropletImage from "@/assets/images/droplet.jpeg";
 
+import { createChat } from "@/services/chat.service";
+
 const ChatScreen = () => {
   const chatUser = useChatUserStore((state) => state.chatUser);
   const authUser = useAuthStore((state) => state.user);
+  const [chatId, setChatId] = useState<string | null>(null);
 
   const [messageText, setMessageText] = useState("");
 
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const sendMessage = useCallback(() => {
-    setMessageText("");
-    inputRef.current?.focus();
+  const sendMessage = useCallback(async () => {
+    if (!authUser || !chatUser) return;
+    try {
+      let id = chatId;
+      if (!id) {
+        id = await createChat(chatUser.userId, {
+          users: [chatUser.userId, authUser.uid],
+        });
+        setChatId(id);
+      }
+    } catch (error) {
+    } finally {
+      inputRef.current?.focus();
+      setMessageText("");
+    }
   }, [messageText]);
 
   return (
@@ -43,7 +59,7 @@ const ChatScreen = () => {
               flex: 1,
             }}
           >
-            <Text>lorem ipsum</Text>
+            <Bubble text="lorem upsum sit amet" type="system" />
           </KeyboardChatScrollView>
 
           <KeyboardStickyView offset={{ opened: 0, closed: 0 }}>
