@@ -6,9 +6,10 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 
 import { onAuthStateChanged } from "firebase/auth";
+import { child, off, onValue, ref } from "firebase/database";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { fonts } from "@/constants/fonts";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -21,8 +22,35 @@ const RootLayout = () => {
   const authLoading = useAuthStore((state) => state.isLoading);
   const setUser = useAuthStore((state) => state.setUser);
   const setIsLoading = useAuthStore((state) => state.setIsLoading);
-
   const profile = useAuthStore((state) => state.profile);
+
+  useEffect(() => {
+    const dbRef = ref(db);
+    const userChatsRef = child(dbRef, `userChats/${profile?.userId}`);
+    const refs = [userChatsRef];
+    onValue(userChatsRef, (snapshot) => {
+      const chatIdsdata = snapshot.val() || {};
+      const chatIds = Object.values(chatIdsdata);
+
+      const chatsData = {};
+      let chatFoundCount = 0;
+
+      for (let i = 0; i < chatIds.length; i++) {
+        const chatid = chatIds[i];
+        const chatRef = child(dbRef, `chats/${chatid}`);
+        refs.push(chatRef);
+
+        onValue(chatRef, (snapshot) => {
+          chatFoundCount++;
+          console.log(snapshot.val());
+        });
+      }
+    });
+
+    return () => {
+      refs.forEach((ref) => off(ref));
+    };
+  }, []);
 
   useEffect(
     () =>
