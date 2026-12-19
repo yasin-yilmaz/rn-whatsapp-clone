@@ -16,6 +16,8 @@ import { useAuthStore } from "@/stores/useAuthStore";
 SplashScreen.preventAutoHideAsync();
 
 const RootLayout = () => {
+  console.log("root");
+
   const [fontsLoaded, fontError] = useFonts(fonts);
 
   const user = useAuthStore((state) => state.user);
@@ -42,7 +44,13 @@ const RootLayout = () => {
 
         onValue(chatRef, (snapshot) => {
           chatFoundCount++;
-          console.log(snapshot.val());
+
+          const data = snapshot.val();
+
+          if (data) {
+            data.key = snapshot.key as string;
+            chatsData[snapshot.key] = data;
+          }
         });
       }
     });
